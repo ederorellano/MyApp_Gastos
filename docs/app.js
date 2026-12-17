@@ -23,7 +23,8 @@ let fmt;
 function setCurrency(c) {
   state.currency = c;
   store.set('currency', c);
-  fmt = new Intl.NumberFormat('es-AR', { style: 'currency', currency: c, maximumFractionDigits: 2 });
+  const locale = { ARS: 'es-AR', USD: 'es-AR', EUR: 'es-ES', MXN: 'es-MX', CLP: 'es-CL', COP: 'es-CO', PEN: 'es-PE', UYU: 'es-UY' }[c] || 'es';
+  fmt = new Intl.NumberFormat(locale, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 2 });
   const sym = fmt.formatToParts(0).find(p => p.type === 'currency');
   $('#currencySymbol').textContent = sym ? sym.value : '$';
 }
