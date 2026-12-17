@@ -47,16 +47,18 @@ const dayLabel = iso => {
   return cap(new Date(a, b - 1, c).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'short' }));
 };
 
+// Los datos viven en el propio dispositivo (ver store.js)
 async function api(path, opts = {}) {
-  const res = await fetch(path, {
-    ...opts,
-    headers: opts.body ? { 'Content-Type': 'application/json' } : undefined,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-  });
-  if (res.status === 204) return null;
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Error de conexión');
-  return data;
+  return LocalDB.request(path, opts);
+}
+
+function download(filename, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 let toastTimer;
@@ -132,7 +134,6 @@ async function loadSummary() {
 async function loadList() {
   const p = new URLSearchParams({ month: state.month });
   for (const [k, v] of Object.entries(state.filter)) if (v) p.set(k, v);
-  $('#exportBtn').href = `/api/export.csv?${p}`;
   const rows = await api(`/api/transactions?${p}`);
   if (!rows.length) {
     const filtered = state.filter.type || state.filter.category_id || state.filter.q;
@@ -277,6 +278,58 @@ $('#typeFilter').addEventListener('click', e => {
 });
 $('#catFilter').addEventListener('change', e => { state.filter.category_id = e.target.value; loadList().catch(err => toast(err.message)); });
 
+$('#exportBtn').addEventListener('click', e => {
+  e.preventDefault();
+  download(`movimientos-${state.month}.csv`, LocalDB.toCSV({ month: state.month, ...state.filter }), 'text/csv;charset=utf-8');
+});
+
+/* ===== Respaldo ===== */
+$('#backupBtn').addEventListener('click', () => {
+  download(`respaldo-gastos-${today()}.json`, LocalDB.exportBackup(), 'application/json');
+  store.set('lastBackup', today());
+  updateBackupInfo();
+  toast('💾 Respaldo descargado');
+});
+$('#restoreInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (!confirm('Restaurar reemplaza TODOS los datos actuales por los del respaldo. ¿Continuar?')) return;
+  try {
+    const r = LocalDB.importBackup(await file.text());
+    toast(`✅ Restaurados ${r.transactions} movimientos`);
+    await loadCategories();
+    refresh();
+  } catch (err) { toast('⚠️ ' + err.message); }
+});
+function updateBackupInfo() {
+  const last = store.get('lastBackup', '');
+  $('#backupInfo').textContent = last ? `Último respaldo: ${dayLabel(last).toLowerCase()}` : 'Todavía no hiciste ningún respaldo.';
+}
+updateBackupInfo();
+
+/* ===== Instalación y modo sin conexión ===== */
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  $('#installBtn').classList.remove('hidden');
+});
+$('#installBtn').addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  $('#installBtn').classList.add('hidden');
+});
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (isIOS && !isStandalone) $('#iosHint').classList.remove('hidden');
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
 /* ===== Categorías ===== */
 $('#catForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -318,4 +371,7 @@ document.addEventListener('keydown', e => {
 
 /* ===== Inicio ===== */
 showTab(store.get('tab', 'resumen'));
-loadCategories().then(refresh).catch(e => toast('⚠️ ' + e.message));
+LocalDB.migrateFromServer()
+  .then(n => { if (n) toast(`📥 Se importaron ${n} movimientos de la versión anterior`); })
+  .then(loadCategories).then(refresh)
+  .catch(e => toast('⚠️ ' + e.message));

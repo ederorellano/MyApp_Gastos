@@ -2,6 +2,19 @@
 
 App web **simple, rápida e intuitiva** para registrar tus **ingresos y egresos** y entender en qué se va tu dinero.
 
+## 📱 Usarla en el celular
+
+**Abrí https://ederorellano.github.io/MyApp_Gastos/ en el celular** e instalala:
+
+- **Android (Chrome):** tocá el botón **📲 Instalar** de arriba, o menú ⋮ → *Agregar a la pantalla principal* / *Instalar app*.
+- **iPhone (Safari):** botón *Compartir* (□↑) → *Agregar a inicio*.
+
+Queda como una app más: abre sin internet y **los datos se guardan sólo en tu teléfono** (nada se sube a ningún servidor).
+
+> 💾 En **Ajustes → Respaldo de datos** descargá un respaldo de vez en cuando (mandátelo por WhatsApp o correo). Si cambiás de celular o borrás los datos del navegador, lo restaurás desde ahí.
+
+**Pasar tus datos de la PC al celular:** abrí la app en la PC (`npm start` o `Abrir Gastos.bat`); la primera vez importa sola lo que tenías cargado. Después en *Ajustes → Descargar respaldo*, enviate el archivo y en el celular *Ajustes → Restaurar respaldo*.
+
 ## ✨ Funcionalidades
 
 - **Registro en segundos**: botón flotante ＋ → elegís Egreso/Ingreso, monto, categoría (con un toque) y listo.
@@ -9,20 +22,21 @@ App web **simple, rápida e intuitiva** para registrar tus **ingresos y egresos*
 - **Gráficos**: dona de gastos por categoría y barras comparativas de los últimos 6 meses.
 - **Movimientos agrupados por día**, con búsqueda, filtro por tipo y por categoría. Tocá un movimiento para editarlo o eliminarlo.
 - **Categorías personalizables** (ícono emoji + color). Vienen 15 categorías precargadas.
-- **Exportar a CSV** (abre directo en Excel / Google Sheets).
-- **Multi-moneda** (ARS, USD, EUR, MXN, CLP, COP, PEN, UYU), **modo oscuro** y diseño **mobile-first** instalable como app (PWA).
+- **Exportar a CSV** y **respaldo / restauración** en JSON.
+- **Funciona sin internet** (PWA instalable), **multi-moneda**, **modo oscuro** y diseño mobile-first.
 - Atajos de teclado: `N` nuevo movimiento, `←` / `→` cambiar de mes.
 
-## 🧱 Stack
+## 🧱 Cómo está hecha
 
-| Capa | Tecnología |
+| Parte | Tecnología |
 |------|------------|
-| Frontend | HTML + CSS + JavaScript (sin frameworks, sin build) |
-| Backend | Node.js 22 + Express (API REST) |
-| Base de datos | SQLite (módulo nativo `node:sqlite`, sin dependencias extra) |
-| Tests | `node:test` |
+| App | HTML + CSS + JavaScript, sin frameworks ni compilación (carpeta `docs/`) |
+| Datos | `localStorage` del navegador (`docs/store.js`) |
+| Sin conexión | Service worker (`docs/sw.js`) |
+| Publicación | GitHub Pages, desde la carpeta `docs/` |
+| Servidor opcional | Node.js 22+ con Express y SQLite (`src/`) para usarla en la PC |
 
-## 🚀 Cómo usarla
+## 💻 Usarla en la PC (opcional)
 
 Requisito: **Node.js 22.13 o superior**.
 
@@ -33,20 +47,14 @@ npm install
 npm start
 ```
 
-Abrí <http://localhost:3000>. Los datos se guardan en `data/gastos.db`.
-
-**En Windows** también podés hacer doble clic en **`Abrir Gastos.bat`**: instala lo necesario la primera vez, arranca la app y abre el navegador. Para tenerlo a mano: clic derecho → *Enviar a* → *Escritorio (crear acceso directo)*.
-
-Otros comandos:
+Abrí <http://localhost:3000>. En Windows también podés hacer doble clic en **`Abrir Gastos.bat`**.
 
 ```bash
 npm run dev   # recarga automática al editar
-npm test      # ejecuta los tests de la API
+npm test      # tests de la API del servidor
 ```
 
-Variables de entorno opcionales: `PORT` (por defecto `3000`) y `DB_FILE` (ruta de la base de datos).
-
-## 🔌 API REST
+## 🔌 API REST del servidor (versión anterior, opcional)
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
@@ -65,7 +73,7 @@ Variables de entorno opcionales: `PORT` (por defecto `3000`) y `DB_FILE` (ruta d
 ## 📁 Estructura
 
 ```
-├── public/          # Frontend (index.html, styles.css, app.js, PWA)
+├── docs/            # La app (index.html, styles.css, app.js, store.js, sw.js) — publicada en GitHub Pages
 ├── src/
 │   ├── app.js       # Rutas de la API y validaciones
 │   ├── db.js        # Esquema SQLite y categorías iniciales

@@ -166,7 +166,7 @@ function createApp({ db = openDb() } = {}) {
   });
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
-  app.use(express.static(path.join(__dirname, '..', 'public')));
+  app.use(express.static(path.join(__dirname, '..', 'docs')));
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {

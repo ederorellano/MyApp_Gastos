@@ -8,6 +8,11 @@
   <meta name="theme-color" content="#4f46e5">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mis Gastos">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,6 +29,7 @@
         <option value="PEN">PEN S/</option>
         <option value="UYU">UYU $</option>
       </select>
+      <button id="installBtn" class="btn primary small hidden">📲 Instalar</button>
       <button id="themeBtn" class="icon-btn" aria-label="Cambiar tema" title="Cambiar tema">🌓</button>
     </div>
   </header>
@@ -54,7 +60,7 @@
     <div class="tabs" role="tablist">
       <button role="tab" class="tab active" data-tab="resumen" aria-selected="true">Resumen</button>
       <button role="tab" class="tab" data-tab="movimientos" aria-selected="false">Movimientos</button>
-      <button role="tab" class="tab" data-tab="categorias" aria-selected="false">Categorías</button>
+      <button role="tab" class="tab" data-tab="categorias" aria-selected="false">Ajustes</button>
     </div>
 
     <!-- RESUMEN -->
@@ -90,13 +96,26 @@
           <button data-type="egreso">Egresos</button>
         </div>
         <select id="catFilter" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
-        <a id="exportBtn" class="btn ghost" href="#" download>⬇ Exportar CSV</a>
+        <button id="exportBtn" class="btn ghost" type="button">⬇ Exportar CSV</button>
       </div>
       <ul id="txList" class="tx-list grouped"></ul>
     </section>
 
-    <!-- CATEGORÍAS -->
+    <!-- AJUSTES -->
     <section class="panel hidden" id="tab-categorias">
+      <article class="box hidden" id="iosHint">
+        <h2>📲 Instálala en tu iPhone</h2>
+        <p class="muted">En Safari toca el botón <b>Compartir</b> (□↑) y luego <b>“Agregar a inicio”</b>. Así se abre como una app y funciona sin internet.</p>
+      </article>
+      <article class="box">
+        <h2>💾 Respaldo de datos</h2>
+        <p class="muted">Tus datos se guardan solo en este dispositivo. Descarga un respaldo de vez en cuando (por ejemplo, mándatelo por WhatsApp o correo) para no perderlos si cambias de celular o borras el navegador.</p>
+        <div class="backup-actions">
+          <button id="backupBtn" class="btn primary" type="button">⬇ Descargar respaldo</button>
+          <label class="btn ghost">⬆ Restaurar respaldo<input id="restoreInput" type="file" accept=".json,application/json" hidden></label>
+        </div>
+        <p id="backupInfo" class="muted small-text"></p>
+      </article>
       <article class="box">
         <h2>Nueva categoría</h2>
         <form id="catForm" class="cat-form">
@@ -148,6 +167,7 @@
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="store.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

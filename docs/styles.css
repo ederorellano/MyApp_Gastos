@@ -212,3 +212,11 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px; }
   .filters .seg { flex: 1 1 100%; } .seg button { flex: 1; }
   .filters select, .filters .btn { flex: 1 1 45%; }
 }
+
+/* Ajustes / respaldo */
+.muted { color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+.small-text { font-size: .85rem; margin: 10px 0 0; }
+.backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.backup-actions .btn { flex: 1 1 180px; }
+.btn.small { padding: 7px 12px; font-size: .9rem; }
+.topbar { padding-top: max(12px, env(safe-area-inset-top)); }
