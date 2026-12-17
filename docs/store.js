@@ -199,7 +199,7 @@ const LocalDB = (() => {
     return JSON.stringify({ app: 'mis-gastos', exported_at: new Date().toISOString(), ...data }, null, 2);
   }
 
-  function importBackup(text) {
+  function parseBackup(text) {
     let obj;
     try { obj = JSON.parse(text); } catch { throw new HttpError('El archivo no es un respaldo válido'); }
     if (!obj || !Array.isArray(obj.categories) || !Array.isArray(obj.transactions)) throw new HttpError('El archivo no es un respaldo válido');
@@ -210,10 +210,43 @@ const LocalDB = (() => {
     const transactions = obj.transactions
       .filter(t => Number.isInteger(t.id) && TYPES.includes(t.type) && Number(t.amount) > 0 && DATE_RE.test(t.date))
       .map(t => ({ id: t.id, type: t.type, amount: round2(Number(t.amount)), date: t.date, description: String(t.description ?? '').slice(0, 200), category_id: catIds.has(t.category_id) ? t.category_id : null, created_at: t.created_at || new Date().toISOString() }));
+    return { categories, transactions };
+  }
+
+  /* Reemplaza todos los datos por los del respaldo. */
+  function importBackup(text) {
+    const { categories, transactions } = parseBackup(text);
     const maxId = Math.max(0, ...categories.map(c => c.id), ...transactions.map(t => t.id));
     data = { version: 1, nextId: maxId + 1, categories, transactions };
     save();
-    return { categories: categories.length, transactions: transactions.length };
+    return { added: transactions.length, skipped: 0 };
+  }
+
+  /* Agrega los datos del respaldo a los actuales, sin borrar nada y sin duplicar. */
+  function mergeBackup(text) {
+    const incoming = parseBackup(text);
+    const norm = s => String(s).trim().toLocaleLowerCase('es');
+    // Categorías: se reutilizan las que tienen el mismo nombre y tipo; las nuevas se agregan.
+    const catMap = new Map();
+    for (const c of incoming.categories) {
+      let local = data.categories.find(x => x.type === c.type && norm(x.name) === norm(c.name));
+      if (!local) { local = { ...c, id: data.nextId++ }; data.categories.push(local); }
+      catMap.set(c.id, local.id);
+    }
+    // Movimientos: se omiten los que ya existen (mismo tipo, monto, fecha, descripción y categoría).
+    const key = t => [t.type, t.amount, t.date, norm(t.description), t.category_id ?? ''].join('|');
+    const existing = new Set(data.transactions.map(key));
+    let added = 0, skipped = 0;
+    for (const t of incoming.transactions) {
+      const tx = { ...t, id: data.nextId++, category_id: t.category_id != null ? catMap.get(t.category_id) ?? null : null };
+      const k = key(tx);
+      if (existing.has(k)) { skipped++; continue; }
+      existing.add(k);
+      data.transactions.push(tx);
+      added++;
+    }
+    save();
+    return { added, skipped };
   }
 
   /* Trae los datos de la versión anterior (servidor en la PC), una sola vez. */
@@ -235,7 +268,7 @@ const LocalDB = (() => {
     } catch { return 0; }
   }
 
-  return { request, exportBackup, importBackup, toCSV, migrateFromServer, HttpError, _reset: () => { data = fresh(); save(); } };
+  return { request, exportBackup, importBackup, mergeBackup, toCSV, migrateFromServer, HttpError, _reset: () => { data = fresh(); save(); } };
 })();
 
 if (typeof module !== 'undefined') module.exports = LocalDB;

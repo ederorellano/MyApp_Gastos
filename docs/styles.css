@@ -220,3 +220,6 @@ main { max-width: 1040px; margin: 0 auto; padding: 16px; }
 .backup-actions .btn { flex: 1 1 180px; }
 .btn.small { padding: 7px 12px; font-size: .9rem; }
 .topbar { padding-top: max(12px, env(safe-area-inset-top)); }
+.danger-zone { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+.danger-zone summary { cursor: pointer; color: var(--muted); font-size: .9rem; font-weight: 600; }
+.danger-zone .btn { margin-top: 4px; }

@@ -11,9 +11,9 @@ App web **simple, rápida e intuitiva** para registrar tus **ingresos y egresos*
 
 Queda como una app más: abre sin internet y **los datos se guardan sólo en tu teléfono** (nada se sube a ningún servidor).
 
-> 💾 En **Ajustes → Respaldo de datos** descargá un respaldo de vez en cuando (mandátelo por WhatsApp o correo). Si cambiás de celular o borrás los datos del navegador, lo restaurás desde ahí.
+> 💾 En **Ajustes → Respaldo de datos** descargá un respaldo de vez en cuando (mandátelo por WhatsApp o correo). Si cambiás de celular o borrás los datos del navegador, lo recuperás desde ahí.
 
-**Pasar tus datos de la PC al celular:** abrí la app en la PC (`npm start` o `Abrir Gastos.bat`); la primera vez importa sola lo que tenías cargado. Después en *Ajustes → Descargar respaldo*, enviate el archivo y en el celular *Ajustes → Restaurar respaldo*.
+**Pasar tus datos de la PC al celular:** abrí la app en la PC (`npm start` o `Abrir Gastos.bat`); la primera vez importa sola lo que tenías cargado. Después en *Ajustes → Descargar respaldo*, enviate el archivo y en el celular *Ajustes → ➕ Agregar datos de un respaldo* (suma lo de la PC a lo que ya tengas en el celular, sin borrar ni duplicar).
 
 ## ✨ Funcionalidades
 

@@ -291,6 +291,17 @@ $('#backupBtn').addEventListener('click', () => {
   updateBackupInfo();
   toast('💾 Respaldo descargado');
 });
+$('#mergeInput').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const r = LocalDB.mergeBackup(await file.text());
+    toast(r.skipped ? `✅ ${r.added} movimientos agregados (${r.skipped} ya estaban)` : `✅ ${r.added} movimientos agregados`);
+    await loadCategories();
+    refresh();
+  } catch (err) { toast('⚠️ ' + err.message); }
+});
 $('#restoreInput').addEventListener('change', async e => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -298,7 +309,7 @@ $('#restoreInput').addEventListener('change', async e => {
   if (!confirm('Restaurar reemplaza TODOS los datos actuales por los del respaldo. ¿Continuar?')) return;
   try {
     const r = LocalDB.importBackup(await file.text());
-    toast(`✅ Restaurados ${r.transactions} movimientos`);
+    toast(`✅ Restaurados ${r.added} movimientos`);
     await loadCategories();
     refresh();
   } catch (err) { toast('⚠️ ' + err.message); }

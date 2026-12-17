@@ -112,8 +112,14 @@
         <p class="muted">Tus datos se guardan solo en este dispositivo. Descarga un respaldo de vez en cuando (por ejemplo, mándatelo por WhatsApp o correo) para no perderlos si cambias de celular o borras el navegador.</p>
         <div class="backup-actions">
           <button id="backupBtn" class="btn primary" type="button">⬇ Descargar respaldo</button>
-          <label class="btn ghost">⬆ Restaurar respaldo<input id="restoreInput" type="file" accept=".json,application/json" hidden></label>
+          <label class="btn ghost">➕ Agregar datos de un respaldo<input id="mergeInput" type="file" accept=".json,application/json" hidden></label>
         </div>
+        <p class="muted small-text"><b>Agregar</b> suma los movimientos del respaldo a los que ya tienes, sin borrar nada ni duplicar. Úsalo para pasar tus datos de la PC al celular.</p>
+        <details class="danger-zone">
+          <summary>Restaurar y reemplazar todo</summary>
+          <p class="muted small-text">Borra todos los datos de este dispositivo y deja solo los del respaldo.</p>
+          <label class="btn danger">⬆ Restaurar (reemplazar todo)<input id="restoreInput" type="file" accept=".json,application/json" hidden></label>
+        </details>
         <p id="backupInfo" class="muted small-text"></p>
       </article>
       <article class="box">

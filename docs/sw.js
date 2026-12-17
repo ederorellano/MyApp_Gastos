@@ -1,5 +1,5 @@
 // Service worker: guarda la app en el dispositivo para que abra sin internet.
-const CACHE = 'mis-gastos-v3';
+const CACHE = 'mis-gastos-v4';
 const FILES = ['./', 'index.html', 'styles.css', 'store.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
